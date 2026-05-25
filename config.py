@@ -3,7 +3,9 @@
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DATA_DIR = PROJECT_ROOT.parent / "yalong_basin_preplay"
+_LOCAL_DATA = PROJECT_ROOT / "data" / "raw"
+_FALLBACK_DATA = PROJECT_ROOT.parent / "yalong_basin_preplay"
+DATA_DIR = _LOCAL_DATA if (_LOCAL_DATA / "yalong_weather.csv").exists() else _FALLBACK_DATA
 RESULTS_DIR = PROJECT_ROOT / "results"
 FIGURES_DIR = PROJECT_ROOT / "figures"
 MANUSCRIPT_DIR = PROJECT_ROOT / "manuscript"

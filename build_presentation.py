@@ -1,256 +1,226 @@
 # -*- coding: utf-8 -*-
-"""生成组会/答辩用中文 PPTX（nature-paper2ppt 叙事逻辑）。"""
+"""大创/答辩 PPT：预测 → 简化调度（主）+ 点预测附录（次）。"""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent
 FIG = ROOT / "figures"
-OUT = ROOT / "presentation" / "雅砻江水电出力预测_Informer与LSTM_汇报.pptx"
+RES = ROOT / "results"
+OUT = ROOT / "presentation" / "水风光预测与简化调度_大创汇报.pptx"
 
-# 配色：低饱和、偏学术
 C_TITLE = RGBColor(0x2C, 0x3E, 0x50)
 C_ACCENT = RGBColor(0x48, 0x4E, 0x78)
 C_LIGHT = RGBColor(0xF4, 0xF6, 0xF8)
 C_TEXT = RGBColor(0x33, 0x33, 0x33)
 
 
-def set_slide_bg(slide, rgb: RGBColor):
-    fill = slide.background.fill
-    fill.solid()
-    fill.fore_color.rgb = rgb
+def bg(slide, rgb: RGBColor):
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = rgb
 
 
-def add_title_slide(prs: Presentation):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])  # blank
-    set_slide_bg(slide, C_LIGHT)
-    box = slide.shapes.add_textbox(Inches(0.6), Inches(1.8), Inches(12.0), Inches(2.2))
-    tf = box.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = "雅砻江梯级水电站短期出力预测"
-    p.font.size = Pt(32)
-    p.font.bold = True
-    p.font.color.rgb = C_TITLE
-    p.alignment = PP_ALIGN.CENTER
-
-    p2 = tf.add_paragraph()
-    p2.text = "Informer 与 LSTM 对比研究（合成数据预演）"
-    p2.font.size = Pt(20)
-    p2.font.color.rgb = C_ACCENT
-    p2.alignment = PP_ALIGN.CENTER
-
-    p3 = tf.add_paragraph()
-    p3.text = "王钰贤 · 四川大学水利水电学院 · 水利科学与工程 · 2025级"
-    p3.font.size = Pt(14)
-    p3.font.color.rgb = C_TEXT
-    p3.alignment = PP_ALIGN.CENTER
-
-    notes = slide.notes_slide.notes_text_frame
-    notes.text = "开场：说明这是大创/预演项目，数据为合成序列，重点是可复现对照框架。"
-
-
-def add_bullet_slide(prs, title: str, bullets: list[str], notes: str, sub: str = ""):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, RGBColor(255, 255, 255))
-    # 顶栏
+def header(slide, title: str):
     bar = slide.shapes.add_shape(1, Inches(0), Inches(0), Inches(13.33), Inches(0.55))
     bar.fill.solid()
     bar.fill.fore_color.rgb = C_ACCENT
     bar.line.fill.background()
-
     tb = slide.shapes.add_textbox(Inches(0.5), Inches(0.08), Inches(12), Inches(0.45))
     tb.text_frame.text = title
-    tb.text_frame.paragraphs[0].font.size = Pt(22)
-    tb.text_frame.paragraphs[0].font.bold = True
-    tb.text_frame.paragraphs[0].font.color.rgb = RGBColor(255, 255, 255)
+    p = tb.text_frame.paragraphs[0]
+    p.font.size = Pt(22)
+    p.font.bold = True
+    p.font.color.rgb = RGBColor(255, 255, 255)
 
-    body = slide.shapes.add_textbox(Inches(0.7), Inches(0.85), Inches(12), Inches(5.8))
+
+def bullets(slide, items: list[str], notes: str, top=0.85):
+    body = slide.shapes.add_textbox(Inches(0.7), Inches(top), Inches(12), Inches(5.8))
     tf = body.text_frame
     tf.word_wrap = True
-    if sub:
-        sp = tf.paragraphs[0]
-        sp.text = sub
-        sp.font.size = Pt(14)
-        sp.font.color.rgb = C_ACCENT
-        sp.space_after = Pt(10)
-    for i, b in enumerate(bullets):
-        para = tf.paragraphs[0] if i == 0 and not sub else tf.add_paragraph()
-        if i == 0 and not sub:
-            para = tf.paragraphs[0]
+    for i, b in enumerate(items):
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         para.text = "• " + b
         para.font.size = Pt(18)
         para.font.color.rgb = C_TEXT
-        para.space_after = Pt(8)
-        para.level = 0
-
+        para.space_after = Pt(10)
     slide.notes_slide.notes_text_frame.text = notes
 
 
-def add_table_slide(prs):
+def fig_slide(title: str, fname: str, cap: str, notes: str):
+    prs = main._prs  # type: ignore
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, RGBColor(255, 255, 255))
-    slide.shapes.add_textbox(Inches(0.5), Inches(0.3), Inches(12), Inches(0.6)).text_frame.text = "测试集主要结果（两河口站，合成数据）"
-    rows, cols = 3, 6
-    left, top, width, height = Inches(0.5), Inches(1.0), Inches(12.3), Inches(2.2)
-    table = slide.shapes.add_table(rows, cols, left, top, width, height).table
-    headers = ["模型", "MAE (MW)", "RMSE (MW)", "MAPE (%)", "参数量", "训练 (s)"]
-    data = [
-        ["LSTM", "30.36", "39.09", "10.44", "211k", "68"],
-        ["Informer", "30.49", "39.15", "10.20", "180k", "138"],
-    ]
-    for j, h in enumerate(headers):
-        cell = table.cell(0, j)
-        cell.text = h
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = C_ACCENT
-        for p in cell.text_frame.paragraphs:
-            p.font.bold = True
-            p.font.size = Pt(12)
-            p.font.color.rgb = RGBColor(255, 255, 255)
-    for i, row in enumerate(data, 1):
+    bg(slide, RGBColor(255, 255, 255))
+    header(slide, title)
+    p = FIG / fname
+    if p.exists():
+        slide.shapes.add_picture(str(p), Inches(0.35), Inches(0.7), width=Inches(12.6))
+    c = slide.shapes.add_textbox(Inches(0.5), Inches(6.5), Inches(12), Inches(0.45))
+    c.text_frame.text = cap
+    c.text_frame.paragraphs[0].font.size = Pt(11)
+    slide.notes_slide.notes_text_frame.text = notes
+
+
+def table_slide(title: str, rows: list[list[str]], notes: str):
+    prs = main._prs  # type: ignore
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(slide, RGBColor(255, 255, 255))
+    header(slide, title)
+    nr, nc = len(rows), len(rows[0])
+    tbl = slide.shapes.add_table(nr, nc, Inches(0.4), Inches(0.9), Inches(12.4), Inches(2.8)).table
+    for i, row in enumerate(rows):
         for j, val in enumerate(row):
-            cell = table.cell(i, j)
+            cell = tbl.cell(i, j)
             cell.text = val
             for p in cell.text_frame.paragraphs:
-                p.font.size = Pt(14)
-    slide.notes_slide.notes_text_frame.text = (
-        "强调：差异小于0.5%，LSTM在MAE/RMSE略优，Informer MAPE略优；不要夸大Transformer优势。"
-    )
-
-
-def add_figure_slide(prs, img_name: str, title: str, caption: str, notes: str):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, RGBColor(255, 255, 255))
-    slide.shapes.add_textbox(Inches(0.5), Inches(0.25), Inches(12), Inches(0.5)).text_frame.text = title
-    path = FIG / img_name
-    if path.exists():
-        slide.shapes.add_picture(str(path), Inches(0.4), Inches(0.75), width=Inches(12.5))
-    cap = slide.shapes.add_textbox(Inches(0.5), Inches(6.55), Inches(12), Inches(0.5))
-    cap.text_frame.text = caption
-    cap.text_frame.paragraphs[0].font.size = Pt(12)
-    cap.text_frame.paragraphs[0].font.color.rgb = C_TEXT
+                p.font.size = Pt(11 if i else 12)
+                if i == 0:
+                    p.font.bold = True
     slide.notes_slide.notes_text_frame.text = notes
-
-
-def add_closing_slide(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, C_LIGHT)
-    box = slide.shapes.add_textbox(Inches(1), Inches(2.2), Inches(11), Inches(2.5))
-    tf = box.text_frame
-    tf.paragraphs[0].text = "结论与下一步"
-    tf.paragraphs[0].font.size = Pt(28)
-    tf.paragraphs[0].font.bold = True
-    tf.paragraphs[0].font.color.rgb = C_TITLE
-    for t in [
-        "可复现对照框架已建立；合成数据上 LSTM 点预测略优",
-        "下一步：安康/雅砻江脱敏 SCADA + 超参搜索 + 概率预测",
-        "欢迎批评与指导",
-    ]:
-        p = tf.add_paragraph()
-        p.text = t
-        p.font.size = Pt(18)
-        p.font.color.rgb = C_TEXT
-        p.space_before = Pt(12)
-    slide.notes_slide.notes_text_frame.text = "收尾：诚实说明局限，提出大创与论文后续计划。"
 
 
 def main():
+    dispatch = {}
+    p = RES / "dispatch_study.json"
+    if p.exists():
+        with open(p, encoding="utf-8") as f:
+            dispatch = json.load(f)
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
+    main._prs = prs  # type: ignore
 
-    add_title_slide(prs)
-    add_bullet_slide(
-        prs,
-        "为什么做这件事？",
+    # 1 标题
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, C_LIGHT)
+    box = s.shapes.add_textbox(Inches(0.8), Inches(1.6), Inches(11.5), Inches(2.5))
+    tf = box.text_frame
+    tf.paragraphs[0].text = "水风光互补短期预测与简化调度接口"
+    tf.paragraphs[0].font.size = Pt(30)
+    tf.paragraphs[0].font.bold = True
+    tf.paragraphs[0].font.color.rgb = C_TITLE
+    for t in ["预测误差 → 弃电 / 缺供 / 备用", "王钰贤 · 四川大学水利水电学院 · 2025级", "合成数据预演 · 大创/组会"]:
+        p = tf.add_paragraph()
+        p.text = t
+        p.font.size = Pt(16)
+        p.font.color.rgb = C_ACCENT if "预测" in t else C_TEXT
+    s.notes_slide.notes_text_frame.text = "主轴是调度接口，不是 Informer 打 LSTM。"
+
+    # 2 问题
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, RGBColor(255, 255, 255))
+    header(s, "为什么换方向？")
+    bullets(
+        s,
         [
-            "水风光互补基地需要小时—日前尺度的可用功率预见",
-            "调度：备用、泄放、新能源消纳都依赖短期预测",
-            "雅砻江：高海拔、季风水文、梯级电站耦合复杂",
+            "调度员要的是：多弃多少电？会不会缺供？要多留多少备用？",
+            "MAE 差 0.4% 可能改变不了任何运行决策",
+            "Informer vs LSTM 在合成数据上 ≈ 岭回归，信息量不足",
+            "本课题：把预测接进简化日前计划，用成本量化情景",
         ],
-        "背景：从流域多能协同引出预测是运行接口而非曲线拟合游戏。",
+        "直接承认旧方向局限，评委反而加分。",
     )
-    add_bullet_slide(
-        prs,
-        "科学问题与空白",
+
+    # 3 模型
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, RGBColor(255, 255, 255))
+    header(s, "简化调度模型（单节点）")
+    bullets(
+        s,
         [
-            "任务：168 h 输入 → 24 h 两河口站出力（LSTF 形式）",
-            "空白1：缺少同管道下 Informer vs LSTM 并排对照",
-            "空白2：复杂模块过多，难分离架构本身贡献",
-            "空白3：学生预演缺少可审计的长时序基线",
+            "聚合：负荷 L | 水电 H（三站可调）| 新能源 R（风+光）",
+            "日前：Ĥ ≈ clip(L − R̂ + 备用裕度, 0, 装机)",
+            "执行：用实际 R 结算 spill（溢出）与 deficit（缺供）",
+            "成本 = 1×弃电 + 15×缺供 + 8×备用（相对权重，非真实电价）",
+            "不含：潮流、机组组合、库容（预演边界）",
         ],
-        "点出本文是方法—实验层面的对照，不是现场精度承诺。",
+        "强调不是全流域优化，是接口预演。",
     )
-    add_bullet_slide(
-        prs,
-        "数据与实验协议",
-        sub="合成拟真数据（2020–2024，1 h）· 非 SCADA",
-        bullets=[
-            "输入：辐照、风速、气温、降水、湿度 + 历史出力（6 维）",
-            "划分：时间顺序 70% / 15% / 15%",
-            "指标：MAE、RMSE、MAPE；GPU：RTX 5070 Ti",
-        ],
-        notes="务必口头强调数据为程序合成，结论仅用于流程验证。",
+
+    # 4 情景表
+    rows = [["情景", "含义", "平均总成本", "平均缺供 MWh"]]
+    for sc in dispatch.get("scenarios", []):
+        rows.append(
+            [
+                sc["scenario"].replace("_", " "),
+                sc["description"][:22] + "…" if len(sc["description"]) > 22 else sc["description"],
+                f"{sc['mean_total_cost']:.0f}",
+                f"{sc['mean_deficit_mwh']:.0f}",
+            ]
+        )
+    if len(rows) > 1:
+        table_slide(
+            "表2  调度情景结果（500 窗 × 24 h）",
+            rows,
+            "重点 S3 vs S2 备用权衡；S4 说明烂预测计划代价。",
+        )
+
+    # 5–7 图
+    fig_slide(
+        "Fig4  情景成本与弃电/缺供",
+        "Fig4_dispatch_scenarios.png",
+        "S4 水电 LSTM 计划 >> S2 负荷跟踪",
+        "指着 S4 柱讲预测接入决策的风险。",
     )
-    add_bullet_slide(
-        prs,
-        "两种模型",
+    fig_slide(
+        "Fig5  新能源预测误差敏感性",
+        "Fig5_forecast_error_sensitivity.png",
+        "k 放大预测误差 → 总成本上升",
+        "接真数据后用历史残差替代 k。",
+    )
+    fig_slide(
+        "Fig6  示例日功率平衡",
+        "Fig6_example_day_balance.png",
+        "负荷、新能源预测/实际、水电计划",
+        "峰段偏差对应计划偏离。",
+    )
+
+    # 8 发现
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, RGBColor(255, 255, 255))
+    header(s, "三条可写进报告的结论")
+    bullets(
+        s,
         [
-            "LSTM：双层 LSTM → 末状态 → 直接输出 24 h（≈0.21M 参数）",
-            "Informer：编码器—解码器 + 48 h 标签段（≈0.18M 参数）",
-            "统一 MSE 损失、AdamW、20 epoch",
+            "取消备用（S3）总成本 ↓约 11%，但缺供尾部风险 ↑",
+            "LSTM 水电计划接入调度（S4）成本约为 S2 的 4.8 倍",
+            "点预测：LSTM/Informer/岭回归 MAE 同量级 → 附录即可",
+            "合成数据负荷>本地装机时有大缺供 → 接真数据须说明",
         ],
-        "方法页保持简洁，避免公式堆砌。",
+        "结论诚实，不吹模型。",
     )
-    add_table_slide(prs)
-    add_figure_slide(
-        prs,
-        "Fig1_LSTM_Informer_comparison.png",
-        "主要结果可视化",
-        "误差对比 · 训练曲线 · 24 h 片段 · 散点图",
-        "用图说明两者都能跟踪日周期，峰值有偏差。",
-    )
-    add_figure_slide(
-        prs,
-        "Fig3_horizon_MAE.png",
-        "分步长误差",
-        "1–24 h 提前步平均绝对误差",
-        "远期步长误差上升，符合短期预测规律。",
-    )
-    add_bullet_slide(
-        prs,
-        "讨论：负结果也有价值",
+
+    # 9 下一步
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, RGBColor(255, 255, 255))
+    header(s, "下一步（大创 / 厂站数据）")
+    bullets(
+        s,
         [
-            "Informer 未在 MAE/RMSE 上超越 LSTM（差约 0.4%）",
-            "平滑合成序列上，LSTM 可能已足够",
-            "Informer 训练耗时约为 LSTM 的 2 倍",
-            "文献：模型优势依赖输入与超参，非注意力本身 [5,6]",
+            "安康/雅砻江脱敏 SCADA 替换合成 CSV",
+            "厂站备用考核 → 改成本权重",
+            "分位数预测 → 备用 = f(预测区间宽度)",
+            "汇报：MAE 降 X MW → 弃电/缺供降 Y MWh",
         ],
-        "诚实报告负结果，体现科研规范。",
+        "与导师对齐数据渠道。",
     )
-    add_bullet_slide(
-        prs,
-        "局限与后续（大创/论文）",
-        [
-            "局限：合成数据、简化 Informer、单站、无概率区间",
-            "后续①：安康/雅砻江脱敏实测数据",
-            "后续②：持久性基线 + PatchTST + 分位数预测",
-            "后续③：分汛枯、检修期分层评价",
-        ],
-        "与导师沟通时可对照此页列工作计划。",
-    )
-    add_closing_slide(prs)
+
+    # 10 Q&A
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    bg(s, C_LIGHT)
+    box = s.shapes.add_textbox(Inches(2), Inches(2.5), Inches(9), Inches(1.5))
+    box.text_frame.paragraphs[0].text = "谢谢 · 欢迎批评"
+    box.text_frame.paragraphs[0].font.size = Pt(32)
+    box.text_frame.paragraphs[0].font.color.rgb = C_TITLE
 
     prs.save(str(OUT))
-    print("已生成:", OUT)
-    print("幻灯片数:", len(prs.slides))
+    print("已生成:", OUT, "共", len(prs.slides), "页")
 
 
 if __name__ == "__main__":

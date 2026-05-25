@@ -1,0 +1,24 @@
+{
+  "description": "雅砻江流域水风光互补系统模拟数据（预演用）",
+  "time_range": "2020-01-01 00:00:00 to 2024-12-31 23:00:00",
+  "resolution": "1 hour",
+  "hydropower_stations": [
+    "lianghekou",
+    "jinping",
+    "guandi"
+  ],
+  "pv_stations": [
+    "pv_valley_1",
+    "pv_valley_2",
+    "pv_plateau_1",
+    "pv_plateau_2"
+  ],
+  "wind_farms": [
+    "wind_ridge_1",
+    "wind_ridge_2",
+    "wind_ridge_3"
+  ],
+  "total_hydro_capacity_MW": 7370,
+  "total_pv_capacity_MW": 450,
+  "total_wind_capacity_MW": 190
+}
