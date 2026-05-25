@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Training artifacts (regenerate with train_compare.py)
+results/*.npz
+results/*.pt
+results/*.pth
+checkpoints/
+
+# LLM / local drafts (optional outputs)
+manuscript/llm_outputs/*
+!manuscript/llm_outputs/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+*.pem
+credentials.json

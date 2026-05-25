@@ -1,0 +1,17 @@
+documentclass: ctexart
+classoption:
+  - a4paper
+  - 12pt
+  - fontset=windows
+geometry: "margin=2.5cm"
+linestretch: 1.25
+lang: zh-CN
+toc: false
+numbersections: true
+header-includes: |
+  \usepackage{graphicx}
+  \usepackage{float}
+  \usepackage{booktabs}
+  \usepackage{hyperref}
+  \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+  \graphicspath{{../figures/}}

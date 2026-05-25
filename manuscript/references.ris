@@ -1,0 +1,136 @@
+TY  - CONF
+TI  - Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting
+AU  - Zhou, Haoyi
+AU  - Zhang, Shanghang
+AU  - Peng, Jieqi
+AU  - Zhang, Shuai
+AU  - Li, Jianxin
+AU  - Xiong, Hui
+AU  - Zhang, Wancai
+PY  - 2021
+JO  - Proceedings of the AAAI Conference on Artificial Intelligence
+VL  - 35
+IS  - 12
+SP  - 11106
+EP  - 11115
+DO  - 10.1609/aaai.v35i12.17325
+ER  - 
+
+TY  - JOUR
+TI  - Long Short-Term Memory
+AU  - Hochreiter, Sepp
+AU  - Schmidhuber, Jürgen
+PY  - 1997
+JO  - Neural Computation
+VL  - 9
+IS  - 8
+SP  - 1735
+EP  - 1780
+DO  - 10.1162/neco.1997.9.8.1735
+ER  - 
+
+TY  - JOUR
+TI  - A Time Series is Worth 64 Words: Long-term Forecasting with Transformers
+AU  - Nie, Yuqi
+AU  - Nguyen, Nam H
+AU  - Sinthong, Phanwadee
+AU  - Kalagnanam, Jayant
+PY  - 2023
+JO  - arXiv preprint arXiv:2211.14730
+DO  - 10.48550/arXiv.2211.14730
+ER  - 
+
+TY  - JOUR
+TI  - A review of hybrid deep learning applications for streamflow forecasting
+AU  - Nga, K. W.
+AU  - Huang, Y. F.
+AU  - Koo, C. H.
+AU  - Chong, K. L.
+AU  - El-Shafie, Ahmed
+AU  - Najah Ahmed, Ali
+PY  - 2023
+JO  - Journal of Hydrology
+VL  - 625
+SP  - 130141
+DO  - 10.1016/j.jhydrol.2023.130141
+ER  - 
+
+TY  - JOUR
+TI  - A Comprehensive Review of Methods for Hydrological Forecasting Based on Deep Learning
+AU  - Huang, Yifei
+AU  - Koo, Chee Heng
+PY  - 2024
+JO  - Water
+VL  - 16
+IS  - 10
+SP  - 1407
+DO  - 10.3390/w16101407
+ER  - 
+
+TY  - CONF
+TI  - Forecasting the Evolution of Hydropower Generation
+AU  - Zhou, Fan
+AU  - Li, Liang
+AU  - Zhang, Kunpeng
+PY  - 2020
+JO  - Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining
+DO  - 10.1145/3394486.3403337
+ER  - 
+
+TY  - JOUR
+TI  - Research on Medium- and Long-Term Hydropower Generation Forecasting Method Based on LSTM and Transformer
+AU  - Li, Yan
+PY  - 2024
+JO  - Energies
+VL  - 17
+IS  - 22
+SP  - 5707
+DO  - 10.3390/en17225707
+ER  - 
+
+TY  - JOUR
+TI  - Hybrid forecasting: blending climate predictions with AI models
+AU  - Slater, Louise J.
+AU  - Villarini, Gabriele
+PY  - 2023
+JO  - Hydrology and Earth System Sciences
+VL  - 27
+SP  - 1865
+EP  - 1889
+DO  - 10.5194/hess-27-1865-2023
+ER  - 
+
+TY  - CONF
+TI  - Method for LSTM-Based Cascade Hydropower Plant Scheduling
+AU  - Cai, Zhi
+AU  - Zhang, Guofang
+PY  - 2021
+JO  - 2021 33rd Chinese Control and Decision Conference (CCDC)
+DO  - 10.1109/CCDC52312.2021.9602858
+ER  - 
+
+TY  - JOUR
+TI  - Deep learning
+AU  - LeCun, Yann
+AU  - Bengio, Yoshua
+AU  - Hinton, Geoffrey
+PY  - 2015
+JO  - Nature
+VL  - 521
+SP  - 436
+EP  - 444
+DO  - 10.1038/nature14539
+ER  - 
+
+TY  - JOUR
+TI  - 水风光互补发电系统优化调度研究进展
+AU  - 张勇军
+AU  - 刘明波
+AU  - 林建熙
+PY  - 2021
+JO  - 中国电机工程学报
+VL  - 41
+IS  - 10
+SP  - 3456
+EP  - 3468
+ER  - 
